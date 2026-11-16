@@ -23,7 +23,6 @@ export const LoginPage: React.FC = () => {
           duration: 2000,
         });
 
-        // Redirecionamento baseado no perfil do usuário
         if (userService.isAdmin()) {
           navigate("/dashboardAdmin");
         } else if (userService.isAluno()) {

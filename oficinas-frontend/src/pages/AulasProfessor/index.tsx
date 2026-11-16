@@ -27,13 +27,9 @@ interface AlunoGravacao {
   visto: boolean;
 }
 
-// Fração do vídeo a partir da qual a aula é considerada assistida
 const WATCHED_THRESHOLD = 0.9;
 
-// O campo urlVideo pode ser uma URL http(s) ou um caminho local (ex: C:\videos\aula.mp4).
-// Navegadores não reproduzem caminhos locais, então usamos só o nome do arquivo
-// e buscamos no endpoint /videos/** do backend.
-const resolveVideoUrl = (url: string) => {
+const resolveFileUrl = (url: string) => {
   if (/^https?:\/\//i.test(url)) return url;
   const fileName = url.split(/[\\/]/).pop() ?? url;
   return `${apiClient.defaults.baseURL}/videos/${encodeURIComponent(fileName)}`;
@@ -53,7 +49,6 @@ export const AulasProfessor: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [aulaAberta, setAulaAberta] = useState<Gravacao | null>(null);
 
-  // Evita enviar a marcação mais de uma vez enquanto a requisição está em andamento
   const marcandoRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
@@ -120,9 +115,18 @@ export const AulasProfessor: React.FC = () => {
     }
   };
 
-  const handleDownloadPdf = (e: React.MouseEvent) => {
-    // Download do PDF ainda não implementado; evita abrir o modal ao clicar no botão
+  const handleDownloadPdf = (e: React.MouseEvent, gravacao: Gravacao) => {
     e.stopPropagation();
+    if (gravacao.urlPdf) {
+      window.open(resolveFileUrl(gravacao.urlPdf), "_blank", "noopener");
+    }
+  };
+
+  const handleDownloadVideo = (e: React.MouseEvent, gravacao: Gravacao) => {
+    e.stopPropagation();
+    const link = document.createElement("a");
+    link.href = `${resolveFileUrl(gravacao.urlVideo)}?download`;
+    link.click();
   };
 
   const handleLogout = () => {
@@ -239,7 +243,7 @@ export const AulasProfessor: React.FC = () => {
                       <button
                         type="button"
                         className={styles.secondaryBtn}
-                        onClick={handleDownloadPdf}
+                        onClick={(e) => handleDownloadPdf(e, gravacao)}
                         disabled={!gravacao.urlPdf}
                         title={
                           gravacao.urlPdf
@@ -248,6 +252,14 @@ export const AulasProfessor: React.FC = () => {
                         }
                       >
                         PDF da legenda
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.secondaryBtn}
+                        onClick={(e) => handleDownloadVideo(e, gravacao)}
+                        title="Baixar o vídeo da aula"
+                      >
+                        Baixar vídeo
                       </button>
                     </div>
                   </div>
@@ -281,12 +293,22 @@ export const AulasProfessor: React.FC = () => {
             <video
               key={aulaAberta.id}
               className={styles.video}
-              src={resolveVideoUrl(aulaAberta.urlVideo)}
+              src={resolveFileUrl(aulaAberta.urlVideo)}
+              crossOrigin={aulaAberta.urlLegenda ? "anonymous" : undefined}
               controls
               autoPlay
               onTimeUpdate={handleTimeUpdate}
               onEnded={handleEnded}
             >
+              {aulaAberta.urlLegenda && (
+                <track
+                  kind="subtitles"
+                  src={resolveFileUrl(aulaAberta.urlLegenda)}
+                  srcLang="pt"
+                  label="Escrita do quadro"
+                  default
+                />
+              )}
               Seu navegador não suporta a reprodução de vídeo.
             </video>
           </div>

@@ -34,7 +34,6 @@ class UserService {
       const { data } = await apiClient.post<AuthResponse>("/auth/login", credentials);
 
       if (data && data.token) {
-        // Trata tanto 'tipo' quanto 'role' vindos do backend
         const userRole = data.tipo || data.role || "";
 
         sessionStorage.setItem("token", data.token);
@@ -49,7 +48,6 @@ class UserService {
     }
   }
 
-  // Cadastro público: o backend sempre cria o usuário com o papel "aluno"
   async register(data: RegisterData): Promise<RegisterResponse> {
     try {
       const { data: user } = await apiClient.post<RegisterResponse>("/auth/register", data);

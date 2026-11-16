@@ -34,7 +34,6 @@ public class AuthController {
         }
     }
 
-    // Cadastro público: sempre cria como "aluno" (admin/professor são criados via /users por um admin)
     @PostMapping("/register")
     public ResponseEntity<Object> register(@RequestBody AuthRequestDto dto) {
         if (userRepository.findByEmail(dto.email()).isPresent()) {

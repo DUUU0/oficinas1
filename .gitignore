@@ -1,1 +1,6 @@
-facial/
+facial/modelos
+facial/__pycache__
+facial/fotos
+facial/venv
+
+facial/gravacoes_temp

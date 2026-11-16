@@ -27,7 +27,6 @@ public class Face {
     @JoinColumn(name = "professor_id", nullable = false)
     private Professor professor;
 
-    // byte[] mapeia para BYTEA no PostgreSQL (não use @Lob, que viraria OID)
     @Column(nullable = false)
     private byte[] encoding;
 }
